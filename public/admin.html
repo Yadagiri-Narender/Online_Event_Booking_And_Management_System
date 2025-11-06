@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="a">
+        <img src="images/logo.png" alt="logo">
+        <h2>ADMIN PANEL</h2>
+        <input type="text" placeholder="🔍 Search" id="inp" disabled style="opacity: 0.5;">
+    </div>
+    <div class="b">
+        <nav>
+            <a href="home.html">Home</a>&nbsp;&nbsp;&nbsp;&nbsp;
+            <a href="venue.html">Event</a>&nbsp;&nbsp;&nbsp;&nbsp;
+            <a href="booking.html">Booking</a>&nbsp;&nbsp;&nbsp;&nbsp;
+            <a href="dashboard.html">Dashboard</a>&nbsp;&nbsp;&nbsp;&nbsp;
+            <a href="login.html">Login</a>
+        </nav>
+    </div>
+
+    <div class="admin-dashboard">
+        <!-- Stats Overview -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon users-icon">👥</div>
+                <div class="stat-info">
+                    <h3>Total Users</h3>
+                    <span class="stat-value" id="total-users">...</span>
+                    <span class="stat-label">Registered Users</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon events-icon">🎪</div>
+                <div class="stat-info">
+                    <h3>Active Events</h3>
+                    <span class="stat-value" id="total-events">...</span>
+                    <span class="stat-label">Live Events</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bookings-icon">🎫</div>
+                <div class="stat-info">
+                    <h3>Total Bookings</h3>
+                    <span class="stat-value" id="total-bookings">...</span>
+                    <span class="stat-label">Confirmed Bookings</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon revenue-icon">💰</div>
+                <div class="stat-info">
+                    <h3>Total Revenue</h3>
+                    <span class="stat-value" id="total-revenue">...</span>
+                    <span class="stat-label">From All Bookings</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon revenue-icon">💰</div>
+                <div class="stat-info">
+                    <h3>Revenue</h3>
+                    <span class="stat-value" id="total-revenue">$...</span>
+                    <span class="stat-label">Total Revenue</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Sections -->
+        <div class="admin-sections">
+            <!-- User Management -->
+            <div class="admin-section">
+                <div class="section-header">
+                    <h2>👥 User Management</h2>
+                    <div class="section-actions">
+                        <input type="text" placeholder="Search users..." class="search-input" id="user-search">
+                        <button class="btn btn-outline" onclick="exportUsers()">
+                            <span>📊 Export</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="data-container" id="users-list">
+                    <div class="loading">Loading user data...</div>
+                </div>
+            </div>
+
+            <!-- Event Management -->
+            <div class="admin-section">
+                <div class="section-header">
+                    <h2>🎪 Event Management</h2>
+                    <div class="section-actions">
+                        <input type="text" placeholder="Search events..." class="search-input" id="event-search">
+                        <button class="btn btn-primary" onclick="createNewEvent()">
+                            <span>➕ New Event</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="data-container" id="events-list">
+                    <div class="loading">Loading event data...</div>
+                </div>
+            </div>
+
+            <!-- Booking Management -->
+            <div class="admin-section">
+                <div class="section-header">
+                    <h2>🎫 Booking Management</h2>
+                    <div class="section-actions">
+                        <input type="text" placeholder="Search bookings..." class="search-input" id="booking-search">
+                        <div class="filter-group">
+                            <select class="filter-select" id="booking-status">
+                                <option value="all">All Status</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="pending">Pending</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                            <button class="btn btn-outline" onclick="exportBookings()">
+                                <span>📊 Export</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="data-container" id="bookings-list">
+                    <div class="loading">Loading booking data...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Modals -->
+    <div id="action-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3 id="modal-title">Action Required</h3>
+            <div id="modal-body"></div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" id="confirm-action">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+    <script src="js/auth_check.js"></script>
+    <script src="js/admin_nav.js"></script>
+
+</html>

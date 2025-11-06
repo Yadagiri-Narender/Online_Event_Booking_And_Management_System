@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Event Booking and Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="a">
+        <img src="images/logo.png" alt="logo">
+        <h2>ONLINE EVENT BOOKING AND MANAGEMENT SYSTEM</h2>
+        <input type="text" placeholder="🔍 Search" id="inp">
+    </div>
+    <div class="b">
+        <nav>
+            <a href="home.html">Home</a>&nbsp;&nbsp;&nbsp;&nbsp;
+            <a href="venue.html">Event</a>&nbsp;&nbsp;&nbsp;&nbsp;
+            <a href="booking.html" class="active-link">Booking</a>&nbsp;&nbsp;&nbsp;&nbsp;
+            <a href="dashboard.html">Dashboard</a>&nbsp;&nbsp;&nbsp;&nbsp;
+            <a href="login.html">Login</a>
+        </nav>
+    </div>
+
+    <div class="events">
+        <!-- Event Details -->
+        <div class="details">
+            <table id="event_details" class="event-details-table">
+                <tr><th colspan="2">Loading event details...</th></tr>
+            </table>
+        </div>
+        <!-- Ticket Section -->
+        <div class="tickets">
+         <table id="event_details" class="event-details-table">
+                    <tbody><tr><th colspan="2">TICKETS AND REGISTRATION</th></tr>
+                    <tr>
+                        <td><strong>Organizer:<span id="organizer">Event Corp</span></strong></td>
+                        <td><span style="color: var(--primary-color); font-weight: bold;">Silent Disco: Retro 80s Night</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong><span id="standard-pass-label">🎫Standard Pass ($50.00):</span> 
+                        <input type="number" id="standard-pass" value="0" min="0"></strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong> <span id="vip-pass-label">🎫VIP Pass ($100.00):</span> 
+                        <input type="number" id="vip-pass" value="0" min="0"></strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Quantity: <span id="total-quantity">0</span></strong></td>
+                        <td><span style="color: var(--primary-color); font-weight: bold;"></span></td>
+                    </tr>
+                    <tr>
+                        <td><strong> Sub total: $<span id="subtotal">0.00</span></strong></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <strong><button id="proceed-btn">Proceed to Booking</button></strong>
+                        </td>
+                    </tr>
+                </tbody></table>
+</div>
+           
+
+    <div id="booking-confirmation"></div>
+
+    </div>
+
+
+    <script src="js/booking.js"></script>
+    <script src="js/auth_check.js"></script>
+        <script src="js/admin_nav.js"></script> 
+
+</body>
+</html>
