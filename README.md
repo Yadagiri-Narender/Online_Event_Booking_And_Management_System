@@ -54,12 +54,29 @@ cd event-management
 npm install
 ```
 
-3. Start the server:
-```bash
+3. Configure the required secrets, then start the server. `JWT_SECRET` must be at least 32 characters. To enable the admin account, also set `ADMIN_EMAIL` and an `ADMIN_PASSWORD` of at least 12 characters.
+
+PowerShell example:
+```powershell
+$env:JWT_SECRET = "<a random secret with at least 32 characters>"
+$env:ADMIN_EMAIL = "admin@example.com"
+$env:ADMIN_PASSWORD = "<a strong password with at least 12 characters>"
 npm start
 ```
 
-The application will be running at `http://localhost:4000`
+The application will be running on the port in `PORT`, or `http://localhost:4000` when running locally without `PORT`.
+
+## Railway Deployment
+
+Connect the repository's `master` branch to Railway. Set these service variables:
+
+- `JWT_SECRET`: a randomly generated value of at least 32 characters
+- `ADMIN_EMAIL`: the administrator's email address
+- `ADMIN_PASSWORD`: a strong password of at least 12 characters
+- `EVENT_BOOKING_DB_PATH`: `/app/data_runtime/event_booking.db`
+- `EVENT_IMAGE_DIR`: `/app/data_runtime/images`
+
+Attach a Railway volume mounted at `/app/data_runtime` so the SQLite database and uploaded event images survive redeployments. Configure the health check path as `/api/health`. The web client uses same-origin API URLs, so it works behind Railway's generated domain.
 
 ## 📊 Database Schema
 
@@ -86,13 +103,6 @@ The application uses SQLite with the following main tables:
    - View approved events
    - Book tickets
    - Manage own bookings
-
-## 🔑 Default Admin Access
-
-```
-Email: admin@system.com
-Password: password123
-```
 
 ## 📁 Project Structure
 

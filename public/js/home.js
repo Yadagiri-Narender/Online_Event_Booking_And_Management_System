@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
         headers['Authorization'] = `Bearer ${token}`;
     }
     
-    const url = 'http://localhost:4000/api/events?t=' + Date.now(); 
+    const url = '/api/events?t=' + Date.now();
     let allEvents = []; // Store all events for filtering
 
     function filterEvents(events, searchTerm) {
@@ -133,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return; 
         }
 
-        fetch(`http://localhost:4000/api/admin/events/${id}`, {
+        fetch(`/api/admin/events/${id}`, {
             method: 'PUT',
             headers: { 
                 'Content-Type': 'application/json', 
@@ -157,7 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const token = localStorage.getItem('token');
         if (!confirm(`ADMIN WARNING: Delete event "${title}" (ID: ${id}) permanently? This action affects all data.`)) return;
 
-        fetch(`http://localhost:4000/api/admin/events/${id}`, { 
+        fetch(`/api/admin/events/${id}`, {
             method: 'DELETE',
             headers: { 'Authorization': `Bearer ${token}` }
         })

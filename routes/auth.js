@@ -2,17 +2,23 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User'); // Correct path relative to 'routes' folder
+const { JWT_SECRET } = require('../auth');
 
 module.exports = (db) => {
     const router = express.Router();
     const userModel = User(db);
 
-    const SECRET_KEY = 'secretkey';
-
     router.post('/register', (req, res) => {
-        const { name, email, password, role = 'user' } = req.body;
-        
-        if (password.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+        const { name, email, password, role = 'user' } = req.body || {};
+
+        if (typeof name !== 'string' || !name.trim() ||
+            typeof email !== 'string' || !email.trim() ||
+            typeof password !== 'string' || password.length < 6) {
+            return res.status(400).json({ error: 'Name, email, and a password of at least 6 characters are required.' });
+        }
+        if (!['user', 'organizer'].includes(role)) {
+            return res.status(400).json({ error: 'Only user or organizer accounts can be registered.' });
+        }
 
         bcrypt.hash(password, 10, (err, hash) => {
             if (err) {
@@ -34,7 +40,10 @@ module.exports = (db) => {
     });
 
     router.post('/login', (req, res) => {
-        const { email, password } = req.body;
+        const { email, password } = req.body || {};
+        if (typeof email !== 'string' || typeof password !== 'string') {
+            return res.status(401).json({ error: 'Invalid credentials' });
+        }
         userModel.findByEmail(email, (err, user) => {
             
             if (err || !user) return res.status(401).json({ error: 'Invalid credentials' });
@@ -42,7 +51,7 @@ module.exports = (db) => {
             bcrypt.compare(password, user.password, (err, match) => {
                 if (err || !match) return res.status(401).json({ error: 'Invalid credentials' });
                 
-                const token = jwt.sign({ id: user.id, role: user.role }, SECRET_KEY, { expiresIn: '1d' }); 
+                const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { expiresIn: '1d' });
                 res.json({ token, role: user.role, user_id: user.id }); 
             });
         });

@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    const API_BASE = 'http://localhost:4000/api';
+    const API_BASE = '/api';
     const headers = { 'Authorization': `Bearer ${token}` };
 
     const fetchStats = () => {
@@ -172,9 +172,9 @@ document.addEventListener("DOMContentLoaded", () => {
         <button onclick="deleteItem(${booking.id}, 'booking')" style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; margin-left: 10px;border-radius:5px;">Delete Booking</button>
         </p>`;
 
-    fetchData('http://localhost:4000/api/admin/users', 'users-list', 'Manage Users', formatUser);
-    fetchData('http://localhost:4000/api/admin/events', 'events-list', 'Manage Events (Pending/Rejected)', formatEvent);
-    fetchData('http://localhost:4000/api/admin/bookings', 'bookings-list', 'View All Bookings', formatBooking);
+    fetchData(`${API_BASE}/admin/users`, 'users-list', 'Manage Users', formatUser);
+    fetchData(`${API_BASE}/admin/events`, 'events-list', 'Manage Events (Pending/Rejected)', formatEvent);
+    fetchData(`${API_BASE}/admin/bookings`, 'bookings-list', 'View All Bookings', formatBooking);
 
 
     window.deleteItem = (id, type) => {
@@ -184,7 +184,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const endpointPath = type === 'booking' ? 'bookings' : `${type}s`; 
 
-        fetch(`http://localhost:4000/api/admin/${endpointPath}/${id}`, { 
+        fetch(`${API_BASE}/admin/${endpointPath}/${id}`, {
             method: 'DELETE',
             headers: { 'Authorization': `Bearer ${token}` }
         })
@@ -214,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.updateStatus = (id, status) => {
         if (!confirm(`Are you sure you want to change event ${id} status to ${status}?`)) return;
 
-        fetch(`http://localhost:4000/api/admin/events/${id}/status`, {
+        fetch(`${API_BASE}/admin/events/${id}/status`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify({ status })

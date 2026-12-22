@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         // --- End Validation ---
 
-        fetch('http://localhost:4000/api/auth/register', {
+        fetch('/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

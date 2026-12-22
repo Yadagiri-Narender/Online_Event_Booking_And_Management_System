@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", function() {
     const token = localStorage.getItem('token');
     const urlParams = new URLSearchParams(window.location.search);
     const eventId = urlParams.get('id');
-    const API_BASE = 'http://localhost:4000/api';
+    const API_BASE = '/api';
     let eventPrice = 50;
 
     // Get DOM elements

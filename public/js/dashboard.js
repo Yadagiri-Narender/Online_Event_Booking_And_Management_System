@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     const token = localStorage.getItem('token');
     const role = localStorage.getItem('user_role'); 
-    const API_BASE = 'http://localhost:4000/api'; 
+    const API_BASE = '/api';
 
     if (!token) {
         alert('Please log in first.');

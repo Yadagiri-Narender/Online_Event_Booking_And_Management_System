@@ -1,6 +1,6 @@
 const express = require('express');
 const Event = require('../models/Event');
-const { authenticateToken, authorizeRole } = require('../auth');
+const { authenticateToken, authorizeRole, JWT_SECRET } = require('../auth');
 const jwt = require('jsonwebtoken');
 const fs = require('fs'); 
 const path = require('path');
@@ -13,21 +13,21 @@ module.exports = (db, upload) => {
     router.get('/', (req, res) => {
         const token = req.header('Authorization')?.split(' ')[1];
         let query = 'SELECT * FROM Events WHERE status = "approved" ORDER BY date ASC';
-        
-        // Attempt to check if an Admin token is present and valid
-        if (token) {
-            const SECRET_KEY = 'secretkey'; 
-            
-            jwt.verify(token, SECRET_KEY, (err, user) => {
-                if (!err && user.role === 'admin') {
-                    query = 'SELECT * FROM Events ORDER BY date ASC'; 
-                }
-            });
-        }
 
-        db.all(query, (err, events) => {
-            if (err) return res.status(500).json({ error: err.message });
-            res.json(events);
+        const sendEvents = () => {
+            db.all(query, (err, events) => {
+                if (err) return res.status(500).json({ error: err.message });
+                res.json(events);
+            });
+        };
+
+        if (!token) return sendEvents();
+
+        jwt.verify(token, JWT_SECRET, (err, user) => {
+            if (!err && user.role === 'admin') {
+                query = 'SELECT * FROM Events ORDER BY date ASC';
+            }
+            sendEvents();
         });
     });
 

@@ -8,6 +8,21 @@ const multer = require('multer');
 const fs = require('fs'); 
 
 const app = express();
+const databasePath = path.resolve(process.env.EVENT_BOOKING_DB_PATH || path.join(__dirname, 'event_booking.db'));
+const imageDirectory = path.resolve(process.env.EVENT_IMAGE_DIR || path.join(__dirname, 'public', 'images'));
+
+const adminEmail = process.env.ADMIN_EMAIL && process.env.ADMIN_EMAIL.trim();
+const adminPassword = process.env.ADMIN_PASSWORD;
+
+if (Boolean(adminEmail) !== Boolean(adminPassword)) {
+    throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be set together.');
+}
+if (adminPassword && adminPassword.length < 12) {
+    throw new Error('ADMIN_PASSWORD must be at least 12 characters.');
+}
+
+fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+fs.mkdirSync(imageDirectory, { recursive: true });
 
 app.use(cors());
 app.use(bodyParser.json()); 
@@ -16,10 +31,7 @@ app.use(bodyParser.json());
 // Define storage destination and filename logic
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        // Create the public/images directory if it doesn't exist
-        const dir = path.join(__dirname, 'public', 'images');
-        fs.mkdirSync(dir, { recursive: true });
-        cb(null, dir); 
+        cb(null, imageDirectory);
     },
     filename: (req, file, cb) => {
         // Create a unique filename: event-timestamp-original-extension
@@ -34,15 +46,16 @@ const upload = multer({ storage: storage });
 
 
 // Serves files directly from the 'public' folder
+app.use('/images', express.static(imageDirectory));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Connect to the database
-const db = new sqlite3.Database('./event_booking.db', (err) => {
+const db = new sqlite3.Database(databasePath, (err) => {
     if (err) {
         console.error("Database connection error:", err.message);
         throw err;
     }
-    console.log('DB connected successfully to ./event_booking.db');
+    console.log(`DB connected successfully to ${databasePath}`);
 });
 
 // Define the asynchronous setup function
@@ -79,29 +92,34 @@ const initializeDatabase = () => {
             FOREIGN KEY (event_id) REFERENCES Events(id)
         )`);
 
-        // --- DYNAMIC ADMIN INSERTION ---
-        const ADMIN_EMAIL = 'admin@system.com';
-        const ADMIN_PASSWORD = 'password123'; 
-        
-        db.get('SELECT id FROM Users WHERE email = ?', [ADMIN_EMAIL], (err, row) => {
-            if (err) return console.error("Error checking for admin:", err.message);
-
-            if (!row) {
-                bcrypt.hash(ADMIN_PASSWORD, 10, (hashErr, hash) => {
-                    if (hashErr) return console.error("Error hashing admin password:", hashErr.message);
-                    
-                    db.run(`INSERT INTO Users (name, email, password, role) VALUES (?, ?, ?, ?)`, 
-                        ['System Admin', ADMIN_EMAIL, hash, 'admin'], 
-                        (insertErr) => {
-                            if (insertErr) {
-                                console.error("Error inserting admin:", insertErr.message);
-                            } else {
-                                console.log(`\n🎉 Default Admin created dynamically: ${ADMIN_EMAIL} (Password: ${ADMIN_PASSWORD})\n`);
-                            }
-                        }
-                    );
-                });
+        db.run("UPDATE Users SET role = 'user' WHERE role = 'admin' AND email != ?", [adminEmail || ''], (err) => {
+            if (err) {
+                console.error('Error removing unconfigured admin access:', err.message);
+                return;
             }
+            if (!adminEmail) {
+                console.warn('Admin account is not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD to create one.');
+                return;
+            }
+
+            bcrypt.hash(adminPassword, 12, (hashErr, hash) => {
+                if (hashErr) {
+                    console.error('Error hashing configured admin password:', hashErr.message);
+                    return;
+                }
+                db.run(
+                    `INSERT INTO Users (name, email, password, role) VALUES (?, ?, ?, 'admin')
+                     ON CONFLICT(email) DO UPDATE SET password = excluded.password, role = 'admin'`,
+                    ['System Admin', adminEmail, hash],
+                    (insertErr) => {
+                        if (insertErr) {
+                            console.error('Error configuring admin account:', insertErr.message);
+                        } else {
+                            console.log(`Admin account configured for ${adminEmail}.`);
+                        }
+                    }
+                );
+            });
         });
         
         // --- INSERT 16 BUILT-IN EVENTS (Image Paths Hardened) ---
@@ -150,6 +168,10 @@ const initializeDatabase = () => {
 
 initializeDatabase(); 
 
+app.get('/api/health', (req, res) => {
+    res.json({ status: 'ok' });
+});
+
 // Import and use routes. Pass the upload middleware instance to the events route.
 app.use('/api/auth', require('./routes/auth')(db));
 app.use('/api/events', require('./routes/events')(db, upload)); 
@@ -161,5 +183,5 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'home.html'));
 });
 
-const PORT = 4000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+const PORT = Number(process.env.PORT) || 4000;
+app.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT}`));
